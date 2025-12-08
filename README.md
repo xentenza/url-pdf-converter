@@ -31,6 +31,4 @@ python3 app.py
 
 ## Limitations
 Still have to find how to:
-* display elements in bold in the text
-* underline links
 * for sure a lot of other things, but well.. that's a start
