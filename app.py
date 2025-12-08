@@ -6,6 +6,28 @@ import requests
 import io
 import time
 
+def convert_to_reportlab(element):
+    if isinstance(element, str):
+        return element
+    if element.name in ['strong', 'b']:
+        inner = ''.join(convert_to_reportlab(child) for child in element.children)
+        return f'<b>{inner}</b>'
+    elif element.name == 'a':
+        href = element.get('href', '')
+        inner = ''.join(convert_to_reportlab(child) for child in element.children)
+        if '#' in href:
+            return inner
+        else:
+            return f'<a href="{href}" color="black" underline="True" underlineOffset="-1" underlineWidth="0.5" underlineColor="red">{inner}</a>'
+    elif element.name == 'br':
+        return '<br/>'
+    elif element.name in ['em', 'i']:
+        inner = ''.join(convert_to_reportlab(child) for child in element.children)
+        return f'<i>{inner}</i>'
+    else:
+        # For other tags or text, recurse
+        return ''.join(convert_to_reportlab(child) for child in element.children)
+
 app = Flask(__name__)
 
 @app.route('/')
@@ -92,7 +114,8 @@ def generate():
         leading=5,
         alignment=0,
         textColor=(0, 0, 0),
-        linkUnderline=0,
+        linkUnderline=True,
+        linkColor=(1, 0, 0),
         fontName='Helvetica-Bold'
     )
 
@@ -149,9 +172,6 @@ def generate():
                 h3 = soup.new_tag('h3')
                 h3.string = btn.string
                 btn.replace_with(h3)
-
-            for br in main.find_all("br"):
-                br.replace_with("<br/>")
             
             title = main.find('h1')
             if title:
@@ -162,29 +182,26 @@ def generate():
                 story.append(header)
                 story.append(Spacer(0, 10))
             
-            elements = main.find_all(['h2', 'h3', 'h4', 'p', 'li', 'br','strong'])
+            elements = main.find_all(['h2', 'h3', 'h4', 'p', 'li'])
             for i, elem in enumerate(elements):
-                text = elem.get_text(strip=True)
-                if text.strip():
-                    if elem.name == 'h2':
-                        story.append(Paragraph(text, header2_style))
-                    elif elem.name == 'h3':
-                        story.append(Paragraph(text, header3_style))
-                    elif elem.name == 'h4':
-                        story.append(Paragraph(text, header4_style))
-                    elif elem.name in ['strong', 'b']:
-                        story.append(Paragraph(text, bold_style))
-                    # to be improved
-                    # elif elem.name == 'a':
-                    #     story.append(Paragraph(text, link_style))
-                    elif elem.name == 'li':
-                        text = "• " + text  # Add bullet
-                        story.append(Paragraph(text, bullet_style))
-                    else:
-                        story.append(Paragraph(text, body_style))
-                    # Add spacer after each non-empty item (except last)
-                    if i < len(elements) - 1:
-                        story.append(Spacer(0, 8)) 
+                if elem.name == 'h2':
+                    text = elem.get_text(strip=True)
+                    story.append(Paragraph(text, header2_style))
+                elif elem.name == 'h3':
+                    text = elem.get_text(strip=True)
+                    story.append(Paragraph(text, header3_style))
+                elif elem.name == 'h4':
+                    text = elem.get_text(strip=True)
+                    story.append(Paragraph(text, header4_style))
+                elif elem.name == 'p':
+                    text = convert_to_reportlab(elem)
+                    story.append(Paragraph(text, body_style))
+                elif elem.name == 'li':
+                    text = "• " + convert_to_reportlab(elem)
+                    story.append(Paragraph(text, bullet_style))
+                # Add spacer after each non-empty item (except last)
+                if i < len(elements) - 1:
+                    story.append(Spacer(0, 8)) 
 
             story.append(PageBreak())
 
