@@ -15,7 +15,10 @@ def convert_to_reportlab(element):
     elif element.name == 'a':
         href = element.get('href', '')
         inner = ''.join(convert_to_reportlab(child) for child in element.children)
-        return f'<a href="{href}" color="blue">{inner}</a>'
+        if '#' in href:
+            return inner
+        else:
+            return f'<a href="{href}" color="black" underline="True" underlineOffset="-1" underlineWidth="0.5" underlineColor="red">{inner}</a>'
     elif element.name == 'br':
         return '<br/>'
     elif element.name in ['em', 'i']:
@@ -111,7 +114,8 @@ def generate():
         leading=5,
         alignment=0,
         textColor=(0, 0, 0),
-        linkUnderline=0,
+        linkUnderline=True,
+        linkColor=(1, 0, 0),
         fontName='Helvetica-Bold'
     )
 
