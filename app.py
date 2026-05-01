@@ -164,6 +164,10 @@ def generate():
             target_div =main.find('h4',{'class': 'sr-only'}) #Avoid access map title
             if target_div:
                 target_div.decompose()
+
+            target_div =main.find('nav',{'class': 'table-of-contents'}) #Avoid access table of contents
+            if target_div:
+                target_div.decompose()
             
             if not main:
                 continue

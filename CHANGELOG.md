@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+Released on May 01, 2026
+* ignore `table-of-contents` class
+
 ## 0.1.0
 Released on Dec 08, 2025
 * code refactoring for text and font styling (e.g., bold, italic, etc.) ([e33a6e5](https://github.com/xentenza/url-pdf-converter/pull/1/commits/e33a6e5518a753dc353f392dbd0258457b7b66cc)) ([Paul Madelénat](https://github.com/pmdlt))
